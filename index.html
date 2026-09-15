@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=no">
+        <meta name="description" content="A C. elegans nervous system driving Ms. Pac-Man — the worm's real connectome playing a maze.">
+        <meta name="theme-color" content="#222222">
+        <title>Worm brain · C. elegans plays Ms. Pac-Man</title>
+
+        <link rel="stylesheet" href="./styles.css">
+        <style>
+            .fly-layout { display: flex; height: 100vh; width: 100vw; background: #0b0f1a; }
+            .fly-game { flex: 0 0 62%; position: relative; overflow: hidden; }
+            .fly-panel { flex: 1; min-width: 320px; padding: 20px; color: #e6ebf4; overflow-y: auto;
+                font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #111827; border-left: 1px solid #2a3550; }
+            .fly-title { margin: 0; font-size: 1.3rem; color: #7be0a8; }
+            .fly-sub { margin: 2px 0 16px; font-size: 0.75rem; color: #9aa7bd; }
+            .fly-section { margin: 0 0 20px; padding: 12px; background: #171e2e; border-radius: 10px; }
+            .fly-section h2 { margin: 0 0 8px; font-size: 0.85rem; color: #9aa7bd; text-transform: uppercase; letter-spacing: 0.04em; }
+            .fly-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: #9aa7bd; margin-bottom: 4px; }
+            .fly-bar { position: relative; height: 14px; background: #0b0f1a; border-radius: 7px; overflow: hidden; }
+            .fly-bar-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: #5ec8ff; transition: width 0.1s; }
+            .fly-bar-mark { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 3px; background: #ffd166; }
+            .fly-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 8px; }
+            .fly-row label { color: #9aa7bd; }
+            .fly-row span { color: #e6ebf4; font-variant-numeric: tabular-nums; }
+            .fly-turn { font-size: 1.4rem; font-weight: 700; text-align: center; padding: 6px; color: #7be0a8; }
+            .fly-status { font-size: 0.85rem; padding: 8px 10px; margin-bottom: 12px; border-radius: 8px;
+                background: #171e2e; color: #e6ebf4; text-align: center; }
+            .fly-note { font-size: 0.7rem; color: #9aa7bd; margin: 0 0 6px; }
+            #ringCanvas { display: block; margin: 4px auto; }
+            #rasterCanvas { display: block; width: 100%; }
+        </style>
+
+        <script type="importmap">
+        {
+            "imports": {
+                "rasti/Model.js": "./rasti/Model.js",
+                "rasti/View.js": "./rasti/View.js"
+            }
+        }
+        </script>
+    </head>
+    <body>
+        <div class="fly-layout">
+            <div class="fly-game">
+                <div class="js-pacman-container">
+                    <div class="js-pacman-playground"></div>
+                </div>
+            </div>
+            <aside class="fly-panel">
+                <h1 class="fly-title">Worm brain</h1>
+                <p class="fly-sub">C. elegans connectome (279 neurons) · live</p>
+
+                <div class="fly-status" id="statusLine">—</div>
+
+                <section class="fly-section">
+                    <h2>Withdrawal vs chemotaxis</h2>
+                    <div class="fly-scale">
+                        <span>seek (food)</span><span>flee (danger)</span>
+                    </div>
+                    <div class="fly-bar"><div id="biasBar" class="fly-bar-fill"></div><div id="biasMark" class="fly-bar-mark"></div></div>
+                    <div class="fly-row"><label>food odor</label><span id="foodVal">0</span></div>
+                    <div class="fly-row"><label>ghost odor</label><span id="ghostVal">0</span></div>
+                    <div class="fly-row"><label>forward motor</label><span id="mbonAp">0</span></div>
+                    <div class="fly-row"><label>reverse motor</label><span id="mbonAv">0</span></div>
+                </section>
+
+                <section class="fly-section">
+                    <h2>Head motor · pirouette</h2>
+                    <canvas id="ringCanvas" width="200" height="200"></canvas>
+                    <div class="fly-row"><label>head activity</label><span id="headingVal">0</span></div>
+                </section>
+
+                <section class="fly-section">
+                    <h2>Locomotion command</h2>
+                    <div class="fly-turn" id="turnVal">—</div>
+                    <div class="fly-row"><label>flee score</label><span id="netVal">0</span></div>
+                </section>
+
+                <section class="fly-section">
+                    <h2>Motor neurons firing</h2>
+                    <p class="fly-note">reverse (VA/DA) + forward (VB/DB)</p>
+                    <canvas id="rasterCanvas" width="340" height="300"></canvas>
+                </section>
+            </aside>
+        </div>
+        <script type="module" src="./index.js"></script>
+        <script src="./panel.js"></script>
+    </body>
+</html>
