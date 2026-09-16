@@ -40,7 +40,7 @@ export default function initBrain(game) {
         }
         const food = pillNear ? 5.0 : (foodDist < 20 ? 0.15 + 1.0 / (1 + foodDist) : 0.05);
         const ghost = ghostDist < 6 ? 3.0 / (1 + ghostDist) : 0.0;
-        return { food, ghost };
+        return { food, ghost, foodDist, ghostDist };
     }
 
     function ghostList() {
@@ -80,7 +80,11 @@ export default function initBrain(game) {
             dir, mode: out.mode, flee: out.flee,
             reverse_motor: out.reverse_motor, forward_motor: out.forward_motor,
             head: out.head, rewarded: worm.rewarded, activity: out.activity,
+            reverse_cmd: out.reverse_cmd, forward_cmd: out.forward_cmd,
+            state: out.state,
             food: smell.food, ghost: smell.ghost,
+            foodDist: smell.foodDist, ghostDist: smell.ghostDist,
+            t: performance.now(),
         };
     }
 

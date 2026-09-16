@@ -3,13 +3,13 @@
 
 import { WORM_NEURONS, WORM_EDGES } from './worm_data.js';
 
-const FOOD_SENSORS = ["AWAL", "AWAR", "AWCL", "AWCR", "AWBL", "AWBR", "ASEL", "ASER", "ASGL", "ASGR", "ASIL", "ASIR"];
-const DANGER_SENSORS = ["ASHL", "ASHR"];
-const FORWARD_CMD = ["AVBL", "AVBR", "PVCL", "PVCR", "RIBL", "RIBR"];
-const REVERSE_CMD = ["AVAL", "AVAR", "AVDL", "AVDR", "AVEL", "AVER"];
-const FORWARD_MOTOR = [...Array(11).keys()].map(i => `VB${i + 1}`).concat([...Array(7).keys()].map(i => `DB${i + 1}`));
-const REVERSE_MOTOR = [...Array(12).keys()].map(i => `VA${i + 1}`).concat([...Array(9).keys()].map(i => `DA${i + 1}`));
-const HEAD_MOTOR = ["RIVL", "RIVR", "SMDDL", "SMDDR", "SMDVL", "SMDVR", "RMEL", "RMER", "RMEV", "RMDVL", "RMDVR"];
+export const FOOD_SENSORS = ["AWAL", "AWAR", "AWCL", "AWCR", "AWBL", "AWBR", "ASEL", "ASER", "ASGL", "ASGR", "ASIL", "ASIR"];
+export const DANGER_SENSORS = ["ASHL", "ASHR"];
+export const FORWARD_CMD = ["AVBL", "AVBR", "PVCL", "PVCR", "RIBL", "RIBR"];
+export const REVERSE_CMD = ["AVAL", "AVAR", "AVDL", "AVDR", "AVEL", "AVER"];
+export const FORWARD_MOTOR = [...Array(11).keys()].map(i => `VB${i + 1}`).concat([...Array(7).keys()].map(i => `DB${i + 1}`));
+export const REVERSE_MOTOR = [...Array(12).keys()].map(i => `VA${i + 1}`).concat([...Array(9).keys()].map(i => `DA${i + 1}`));
+export const HEAD_MOTOR = ["RIVL", "RIVR", "SMDDL", "SMDDR", "SMDVL", "SMDVR", "RMEL", "RMER", "RMEV", "RMDVL", "RMDVR"];
 
 const DIRS = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 
@@ -95,7 +95,13 @@ export class WormBrain {
         const activity = {};
         for (const i of this.motorOrder) activity[WORM_NEURONS[i]] = x[i];
 
-        return { mode, flee, reverse_motor: revM, forward_motor: fwdM, head, activity };
+        return {
+            mode, flee, head, activity,
+            reverse_motor: revM, forward_motor: fwdM,
+            reverse_cmd: revC, forward_cmd: fwdC,
+            // full 279-element activation vector, for the visualiser
+            state: x,
+        };
     }
 }
 

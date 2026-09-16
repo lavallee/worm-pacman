@@ -21,9 +21,40 @@ Pac-Man through the maze. The mapping is native worm behaviour:
 | **Nothing nearby** | head motor (RIV/SMD) | **turn** — pirouette, reorient and keep searching |
 | **Power pellet** | gustatory learning (reward) | remaps the ghost odour from danger → food (approach) |
 
-The side panel shows the live state: the withdrawal/chemotaxis balance, the head
-motor (pirouette) gauge, the locomotion command, and the actual motor neurons
-(VA/DA reverse, VB/DB forward) firing.
+---
+
+## The panel
+
+The right-hand panel is a live instrument for the brain, not a scoreboard. Above
+the fold it always shows the two odour channels being injected, the
+chemotaxis↔withdrawal balance (with the band in which the flee index means
+*neither* — a pirouette), the motor drive, and the decision it produced.
+
+Below that, three views of the same 279 neurons:
+
+**Anatomy** — the nerve ring drawn as a dial: four concentric rings, outer to
+inner, for sensory neurons, interneurons, the five command classes, and the head
+motor pool. Left/right homologues are mirrored across the vertical axis, chords
+are real synapses (width ∝ synapse count), and the ones currently carrying signal
+light up in the presynaptic neuron's colour. Under the dial, the body: an
+undulating worm carrying all 74 ventral-cord motor neurons at their true
+anterior→posterior order, plus the mid-body sensors and the tail ganglia. The
+undulation travels head→tail when the brain commands forward and tail→head
+during a reversal. Flanking readouts show what the game is injecting (ASH, AWA,
+AWC…) and what the command layer did with it (AVA/AVD/AVE vs AVB/PVC/RIB).
+
+**Circuit** — the sense → integrate → command → motor → behaviour pathway.
+Every edge is an aggregate of real connectome weights between those neuron sets;
+edge width is the synapse count and the travelling packets are live signal flux.
+
+**Activity** — the flee index over the last 15 s with the two decision
+thresholds drawn in, the two odour channels, and a raster of all 50 motor
+neurons (VA/DA reverse, VB/DB forward, head), each block scaled against its own
+loudest member so the pattern along the body is visible.
+
+Hover any neuron anywhere for its name, class, role, live activation, rank, and
+its strongest pre- and postsynaptic partners with real synapse counts. Click to
+pin it.
 
 ---
 
@@ -31,6 +62,11 @@ motor (pirouette) gauge, the locomotion command, and the actual motor neurons
 
 - **Connectome** (`worm_data.js`) — 279 neurons, 3,225 directed edges (chemical +
   gap junctions), packaged as a browser module.
+- **Neuron metadata** (`worm_anatomy.js`) — cell class, type (sensory /
+  interneuron / command / motor), placement and a one-line role for every one of
+  the 279 neurons, following WormAtlas / WormBook.
+- **Panel** (`panel.js`, `panel.css`) — canvas visualiser, ~60 fps, reads the
+  full activation vector the brain publishes each tick.
 - **Propagation** (`worm.js`) — a bounded fixed-hop random walk over the
   column-normalised adjacency (no feedback, so it can't diverge). The food/ghost
   signal is injected into the sensory neurons, propagates 4 hops, and the motor
@@ -76,12 +112,20 @@ No build step, no dependencies, no backend.
   connectome-to-game demo.
 - **Not modelled**: the body (muscles), the full chemotaxis dynamics (odor
   concentration over time), and most neuromodulation.
+- **Schematic in the drawing**: nerve-ring neurons are placed by processing depth
+  (sensory → interneuron → command → head motor), not at their true soma
+  coordinates — about 60% of the nervous system is packed into the first 5% of
+  the animal, and a to-scale drawing is unreadable. Ventral-cord motor neurons
+  *are* at their true relative anterior→posterior order. Dorsal-innervating
+  classes (DA/DB/DD/AS) are drawn on the dorsal side even though their somata sit
+  in the ventral cord, because what they drive is the point of the picture.
 
 ## Sources
 
 - Connectome: Varshney, L. R., Chen, B. L., Paniagua, E., Hall, D. H. &
   Chklovskii, D. B. (2011). *Structural properties of the Caenorhabditis elegans
   neuronal network.* PLoS Comput. Biol. 7(2):e1001066.
+- Neuron classes and roles: [WormAtlas](https://www.wormatlas.org/) and WormBook.
 - Game: [jsPacman](https://github.com/8tentaculos/jsPacman) (MIT), rasti (MIT).
 - The connectome data is a published scientific resource; the game code retains
   its MIT license.

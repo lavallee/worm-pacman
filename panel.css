@@ -1,0 +1,310 @@
+/* Worm-brain instrument panel ------------------------------------------------
+   Dark, instrument-like chrome for the connectome visualiser. The game canvas
+   keeps its own styles (styles.css); nothing here touches it. */
+
+:root {
+    --wp-bg:        #080b12;
+    --wp-panel:     #0d121c;
+    --wp-card:      #121a28;
+    --wp-card-2:    #0a0f19;
+    --wp-line:      #1e2a3d;
+    --wp-line-soft: #16202f;
+    --wp-text:      #e9eff8;
+    --wp-dim:       #8ea0ba;
+    --wp-faint:     #56677f;
+
+    --wp-sensory:   #ffc46b;
+    --wp-nocic:     #ff6b8a;
+    --wp-inter:     #63d0ff;
+    --wp-command:   #b98cff;
+    --wp-motor:     #7be0a8;
+
+    --wp-seek:      #7be0a8;
+    --wp-flee:      #ff6b8a;
+    --wp-turn:      #ffc46b;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; background: var(--wp-bg); }
+
+.wp-layout {
+    display: flex;
+    align-items: stretch;
+    height: 100vh;
+    width: 100vw;
+    overflow: hidden;
+    background: var(--wp-bg);
+}
+
+.wp-game {
+    flex: 1 1 auto;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.wp-panel {
+    flex: 0 0 clamp(430px, 40vw, 640px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    color: var(--wp-text);
+    background:
+        radial-gradient(120% 60% at 50% 0%, #131c2c 0%, transparent 60%),
+        var(--wp-panel);
+    border-left: 1px solid var(--wp-line);
+    font: 400 13px/1.45 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- header -- */
+
+.wp-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px 12px;
+    border-bottom: 1px solid var(--wp-line-soft);
+}
+
+.wp-sigil { flex: 0 0 34px; height: 34px; opacity: 0.95; }
+
+.wp-title { flex: 1 1 auto; min-width: 0; }
+.wp-title h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+}
+.wp-title p {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    color: var(--wp-faint);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.wp-mode {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px 6px 9px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--wp-turn);
+    transition: color 0.25s;
+}
+.wp-mode b { color: var(--wp-text); font-weight: 700; }
+.wp-mode-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 0 currentColor;
+    animation: wp-pulse 1.6s ease-out infinite;
+}
+@keyframes wp-pulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 70%, transparent); }
+    70%  { box-shadow: 0 0 0 7px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+.wp-mode[data-mode="seek"] { color: var(--wp-seek); }
+.wp-mode[data-mode="flee"] { color: var(--wp-flee); }
+.wp-mode[data-mode="turn"] { color: var(--wp-turn); }
+
+.wp-reward {
+    display: none;
+    margin: 0 16px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 11px;
+    color: #0a0f19;
+    background: linear-gradient(90deg, #ffd166, #ff9ec4);
+    font-weight: 650;
+}
+.wp-reward.is-on { display: block; }
+
+/* --------------------------------------------------------------- sensing -- */
+
+.wp-sense { padding: 12px 16px 10px; display: grid; gap: 10px; }
+
+.wp-chans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.wp-chan {
+    padding: 9px 10px;
+    border-radius: 9px;
+    background: var(--wp-card);
+    border: 1px solid var(--wp-line-soft);
+}
+.wp-chan-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--wp-dim);
+}
+.wp-chan-top b { font-size: 15px; font-weight: 650; color: var(--wp-text); letter-spacing: 0; }
+.wp-meter {
+    margin: 6px 0 5px; height: 5px; border-radius: 3px;
+    background: var(--wp-card-2); overflow: hidden;
+}
+.wp-meter i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width 0.12s linear; }
+.wp-chan--food  .wp-meter i { background: linear-gradient(90deg, #4e9c78, var(--wp-motor)); }
+.wp-chan--danger .wp-meter i { background: linear-gradient(90deg, #a6455c, var(--wp-nocic)); }
+.wp-chan-sub { font-size: 10px; color: var(--wp-faint); display: flex; justify-content: space-between; gap: 6px; }
+.wp-chan-sub em { font-style: normal; color: var(--wp-dim); }
+
+.wp-balance { display: flex; align-items: center; gap: 9px; font-size: 10px; color: var(--wp-faint); }
+.wp-balance span { white-space: nowrap; letter-spacing: 0.05em; text-transform: uppercase; }
+.wp-bal-track {
+    position: relative; flex: 1 1 auto; height: 14px;
+    border-radius: 7px; background: var(--wp-card-2);
+    border: 1px solid var(--wp-line-soft); overflow: hidden;
+}
+.wp-bal-track i {
+    position: absolute; top: 0; bottom: 0; left: 50%; width: 0;
+    transition: width 0.12s linear, left 0.12s linear;
+}
+.wp-bal-track u {
+    position: absolute; top: 0; bottom: 0;
+    background: repeating-linear-gradient(135deg,
+        rgba(255,196,107,0.30) 0 3px, rgba(255,196,107,0.07) 3px 6px);
+    border-left: 1px solid rgba(255,196,107,0.45);
+    border-right: 1px solid rgba(255,196,107,0.45);
+}
+.wp-bal-legend { font-size: 9px; color: var(--wp-faint); text-align: center; margin-top: -4px; }
+
+/* ------------------------------------------------------------------ tabs -- */
+
+.wp-tabs {
+    display: flex; gap: 2px; padding: 0 16px;
+    border-bottom: 1px solid var(--wp-line-soft);
+}
+.wp-tabs button {
+    appearance: none; border: 0; background: none; cursor: pointer;
+    padding: 8px 12px 9px; margin-bottom: -1px;
+    font: inherit; font-size: 11.5px; letter-spacing: 0.05em;
+    color: var(--wp-faint);
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+}
+.wp-tabs button:hover { color: var(--wp-dim); }
+.wp-tabs button.is-on { color: var(--wp-text); border-bottom-color: var(--wp-inter); }
+
+/* ----------------------------------------------------------------- stage -- */
+
+.wp-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 240px;
+    margin: 0;
+    overflow: hidden;
+}
+.wp-stage canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+.wp-tip {
+    position: absolute; pointer-events: none; z-index: 5;
+    padding: 5px 8px; border-radius: 6px;
+    background: rgba(8, 11, 18, 0.94);
+    border: 1px solid var(--wp-line);
+    font-size: 11px; white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+}
+.wp-tip b { color: var(--wp-text); }
+.wp-tip s { text-decoration: none; color: var(--wp-faint); }
+
+.wp-legend {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 13px;
+    padding: 6px 16px 7px;
+    border-top: 1px solid var(--wp-line-soft);
+    font-size: 10px; color: var(--wp-faint);
+}
+.wp-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.wp-legend i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+/* --------------------------------------------------------------- inspect -- */
+
+.wp-inspect {
+    border-top: 1px solid var(--wp-line-soft);
+    padding: 10px 16px 11px;
+    min-height: 104px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.012), transparent);
+}
+.wp-ins-head { display: flex; align-items: center; gap: 8px; }
+.wp-ins-name { font-size: 15px; font-weight: 650; letter-spacing: 0.02em; }
+.wp-chip {
+    font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 999px;
+    border: 1px solid currentColor;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.wp-ins-act { margin-left: auto; font-size: 11px; color: var(--wp-dim); }
+.wp-ins-act b { color: var(--wp-text); font-weight: 600; }
+.wp-ins-role { margin: 5px 0 0; font-size: 11.5px; color: var(--wp-dim); line-height: 1.5; }
+.wp-ins-wires { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 4px; font-size: 10px; }
+.wp-wire {
+    padding: 2px 6px; border-radius: 5px;
+    background: var(--wp-card); border: 1px solid var(--wp-line-soft);
+    color: var(--wp-dim);
+}
+.wp-wire em { font-style: normal; color: var(--wp-faint); }
+
+.wp-top { display: grid; gap: 4px; margin-top: 2px; }
+.wp-top-row { display: grid; grid-template-columns: 58px 1fr 44px; gap: 8px; align-items: center; font-size: 11px; }
+.wp-top-row .wp-top-bar { height: 4px; border-radius: 2px; background: var(--wp-card-2); overflow: hidden; }
+.wp-top-row .wp-top-bar i { display: block; height: 100%; }
+.wp-top-row var { font-style: normal; color: var(--wp-faint); text-align: right; font-size: 10px; }
+
+/* ---------------------------------------------------------------- output -- */
+
+.wp-out {
+    border-top: 1px solid var(--wp-line-soft);
+    padding: 11px 16px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 14px;
+}
+.wp-out h3 {
+    grid-column: 1 / -1;
+    margin: 0; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--wp-faint); font-weight: 600;
+}
+.wp-drive { display: grid; grid-template-columns: 64px 1fr auto; gap: 8px; align-items: center; font-size: 11px; color: var(--wp-dim); }
+.wp-drive .wp-meter { margin: 0; }
+.wp-drive b { color: var(--wp-text); font-weight: 600; font-size: 11px; min-width: 42px; text-align: right; }
+.wp-drive--fwd .wp-meter i { background: linear-gradient(90deg, #3f7e61, var(--wp-motor)); }
+.wp-drive--rev .wp-meter i { background: linear-gradient(90deg, #8d4a5d, var(--wp-nocic)); }
+.wp-drive--head .wp-meter i { background: linear-gradient(90deg, #6b5a94, var(--wp-command)); }
+
+.wp-verdict {
+    grid-column: 1 / -1;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 11px; border-radius: 9px;
+    background: var(--wp-card); border: 1px solid var(--wp-line-soft);
+}
+.wp-verdict .wp-arrow { font-size: 20px; line-height: 1; color: var(--wp-text); width: 22px; text-align: center; }
+.wp-verdict p { margin: 0; font-size: 11.5px; color: var(--wp-dim); }
+.wp-verdict p b { display: block; color: var(--wp-text); font-size: 12.5px; font-weight: 650; }
+
+/* ---------------------------------------------------------------- footer -- */
+
+.wp-foot {
+    padding: 8px 16px 10px;
+    border-top: 1px solid var(--wp-line-soft);
+    font-size: 9.5px; line-height: 1.5; color: var(--wp-faint);
+}
+.wp-foot a { color: var(--wp-dim); }
+
+/* ------------------------------------------------------------ responsive -- */
+
+@media (max-width: 1080px) {
+    .wp-layout { flex-direction: column; height: auto; overflow: auto; }
+    .wp-game { flex: 0 0 auto; height: auto; padding: 10px 0; }
+    .wp-panel { flex: 1 1 auto; border-left: 0; border-top: 1px solid var(--wp-line); }
+    .wp-stage { height: 420px; }
+}

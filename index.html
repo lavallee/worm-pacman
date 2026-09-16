@@ -4,33 +4,11 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, user-scalable=no">
         <meta name="description" content="A C. elegans nervous system driving Ms. Pac-Man — the worm's real connectome playing a maze.">
-        <meta name="theme-color" content="#222222">
+        <meta name="theme-color" content="#080b12">
         <title>Worm brain · C. elegans plays Ms. Pac-Man</title>
 
         <link rel="stylesheet" href="./styles.css">
-        <style>
-            .fly-layout { display: flex; height: 100vh; width: 100vw; background: #0b0f1a; }
-            .fly-game { flex: 0 0 62%; position: relative; overflow: hidden; }
-            .fly-panel { flex: 1; min-width: 320px; padding: 20px; color: #e6ebf4; overflow-y: auto;
-                font-family: -apple-system, "Segoe UI", Roboto, sans-serif; background: #111827; border-left: 1px solid #2a3550; }
-            .fly-title { margin: 0; font-size: 1.3rem; color: #7be0a8; }
-            .fly-sub { margin: 2px 0 16px; font-size: 0.75rem; color: #9aa7bd; }
-            .fly-section { margin: 0 0 20px; padding: 12px; background: #171e2e; border-radius: 10px; }
-            .fly-section h2 { margin: 0 0 8px; font-size: 0.85rem; color: #9aa7bd; text-transform: uppercase; letter-spacing: 0.04em; }
-            .fly-scale { display: flex; justify-content: space-between; font-size: 0.7rem; color: #9aa7bd; margin-bottom: 4px; }
-            .fly-bar { position: relative; height: 14px; background: #0b0f1a; border-radius: 7px; overflow: hidden; }
-            .fly-bar-fill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; background: #5ec8ff; transition: width 0.1s; }
-            .fly-bar-mark { position: absolute; top: -2px; bottom: -2px; left: 50%; width: 3px; background: #ffd166; }
-            .fly-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin-top: 8px; }
-            .fly-row label { color: #9aa7bd; }
-            .fly-row span { color: #e6ebf4; font-variant-numeric: tabular-nums; }
-            .fly-turn { font-size: 1.4rem; font-weight: 700; text-align: center; padding: 6px; color: #7be0a8; }
-            .fly-status { font-size: 0.85rem; padding: 8px 10px; margin-bottom: 12px; border-radius: 8px;
-                background: #171e2e; color: #e6ebf4; text-align: center; }
-            .fly-note { font-size: 0.7rem; color: #9aa7bd; margin: 0 0 6px; }
-            #ringCanvas { display: block; margin: 4px auto; }
-            #rasterCanvas { display: block; width: 100%; }
-        </style>
+        <link rel="stylesheet" href="./panel.css">
 
         <script type="importmap">
         {
@@ -42,50 +20,97 @@
         </script>
     </head>
     <body>
-        <div class="fly-layout">
-            <div class="fly-game">
+        <div class="wp-layout">
+            <div class="wp-game">
                 <div class="js-pacman-container">
                     <div class="js-pacman-playground"></div>
                 </div>
             </div>
-            <aside class="fly-panel">
-                <h1 class="fly-title">Worm brain</h1>
-                <p class="fly-sub">C. elegans connectome (279 neurons) · live</p>
 
-                <div class="fly-status" id="statusLine">—</div>
-
-                <section class="fly-section">
-                    <h2>Withdrawal vs chemotaxis</h2>
-                    <div class="fly-scale">
-                        <span>seek (food)</span><span>flee (danger)</span>
+            <aside class="wp-panel">
+                <header class="wp-head">
+                    <svg class="wp-sigil" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <path d="M3 24 C 9 10, 15 34, 21 20 S 33 8, 37 17" stroke="#7be0a8" stroke-width="2.4"
+                              stroke-linecap="round" opacity="0.85"/>
+                        <circle cx="4.5" cy="23" r="3.6" fill="none" stroke="#63d0ff" stroke-width="1.6"/>
+                        <circle cx="4.5" cy="23" r="1.1" fill="#ffc46b"/>
+                    </svg>
+                    <div class="wp-title">
+                        <h1>Worm brain</h1>
+                        <p>C. elegans connectome · 279 neurons · 3 225 connections</p>
                     </div>
-                    <div class="fly-bar"><div id="biasBar" class="fly-bar-fill"></div><div id="biasMark" class="fly-bar-mark"></div></div>
-                    <div class="fly-row"><label>food odor</label><span id="foodVal">0</span></div>
-                    <div class="fly-row"><label>ghost odor</label><span id="ghostVal">0</span></div>
-                    <div class="fly-row"><label>forward motor</label><span id="mbonAp">0</span></div>
-                    <div class="fly-row"><label>reverse motor</label><span id="mbonAv">0</span></div>
+                    <div class="wp-mode" id="modeBadge" data-mode="turn">
+                        <span class="wp-mode-dot"></span><b id="modeText">BOOT</b>
+                    </div>
+                </header>
+
+                <div class="wp-reward" id="rewardBanner">
+                    ⚡ Power pellet — gustatory learning: the ghost odour is now routed to the <b>food</b> sensors
+                </div>
+
+                <section class="wp-sense">
+                    <div class="wp-chans">
+                        <div class="wp-chan wp-chan--food">
+                            <div class="wp-chan-top"><span>food odour</span><b id="foodVal">0.00</b></div>
+                            <div class="wp-meter"><i id="foodBar"></i></div>
+                            <div class="wp-chan-sub"><span>AWA · AWC · ASE · ASI</span><em id="foodDist">—</em></div>
+                        </div>
+                        <div class="wp-chan wp-chan--danger">
+                            <div class="wp-chan-top"><span>ghost odour</span><b id="ghostVal">0.00</b></div>
+                            <div class="wp-meter"><i id="ghostBar"></i></div>
+                            <div class="wp-chan-sub"><span>ASH nociceptor</span><em id="ghostDist">—</em></div>
+                        </div>
+                    </div>
+                    <div class="wp-balance">
+                        <span>chemotaxis</span>
+                        <div class="wp-bal-track"><u id="balBand"></u><i id="balFill"></i></div>
+                        <span>withdrawal</span>
+                    </div>
                 </section>
 
-                <section class="fly-section">
-                    <h2>Head motor · pirouette</h2>
-                    <canvas id="ringCanvas" width="200" height="200"></canvas>
-                    <div class="fly-row"><label>head activity</label><span id="headingVal">0</span></div>
+                <nav class="wp-tabs" id="tabs">
+                    <button data-view="anatomy" class="is-on">Anatomy</button>
+                    <button data-view="circuit">Circuit</button>
+                    <button data-view="activity">Activity</button>
+                </nav>
+
+                <div class="wp-stage" id="stage">
+                    <canvas id="stageCanvas"></canvas>
+                    <div class="wp-tip" id="tip" hidden></div>
+                </div>
+                <div class="wp-legend" id="legend"></div>
+
+                <section class="wp-inspect" id="inspect"></section>
+
+                <section class="wp-out">
+                    <h3>Motor output</h3>
+                    <div class="wp-drive wp-drive--fwd">
+                        <span>forward</span><div class="wp-meter"><i id="fwdBar"></i></div><b id="fwdVal">0.000</b>
+                    </div>
+                    <div class="wp-drive wp-drive--rev">
+                        <span>reverse</span><div class="wp-meter"><i id="revBar"></i></div><b id="revVal">0.000</b>
+                    </div>
+                    <div class="wp-drive wp-drive--head">
+                        <span>head</span><div class="wp-meter"><i id="headBar"></i></div><b id="headVal">0.000</b>
+                    </div>
+                    <div class="wp-drive">
+                        <span>flee index</span><div class="wp-meter"><i id="fleeBar"></i></div><b id="fleeVal">0.00</b>
+                    </div>
+                    <div class="wp-verdict">
+                        <span class="wp-arrow" id="verdictArrow">·</span>
+                        <p><b id="verdictTitle">waiting for the game to start</b><span id="verdictText">—</span></p>
+                    </div>
                 </section>
 
-                <section class="fly-section">
-                    <h2>Locomotion command</h2>
-                    <div class="fly-turn" id="turnVal">—</div>
-                    <div class="fly-row"><label>flee score</label><span id="netVal">0</span></div>
-                </section>
-
-                <section class="fly-section">
-                    <h2>Motor neurons firing</h2>
-                    <p class="fly-note">reverse (VA/DA) + forward (VB/DB)</p>
-                    <canvas id="rasterCanvas" width="340" height="300"></canvas>
-                </section>
+                <footer class="wp-foot">
+                    Connectome: Varshney et al. 2011. Neuron roles: WormAtlas / WormBook.
+                    Nerve-ring positions are schematic (ordered by processing depth); ventral-cord
+                    motor neurons sit at their true anterior→posterior order.
+                    Dorsal-innervating classes (DA/DB/DD/AS) are drawn dorsally though their somata lie in the ventral cord.
+                </footer>
             </aside>
         </div>
         <script type="module" src="./index.js"></script>
-        <script src="./panel.js"></script>
+        <script type="module" src="./panel.js"></script>
     </body>
 </html>
